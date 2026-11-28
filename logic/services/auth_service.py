@@ -3,7 +3,6 @@ import hmac
 import os
 
 from data.repositories.user_repository import UserRepository
-from logic.models import user
 from logic.models.user import User
 from logic.validators import (
     validate_required,
@@ -83,24 +82,24 @@ class AuthService :
     def login(self, username, password):
         """Authenticate a user and return their User object."""
 
-    # Validate and clean the username.
+        # Validate and clean the username.
         username = validate_required(username, "Username")
 
-    # Check that the password is not empty.
+        # Check that the password is not empty.
         if not isinstance(password, str) or not password.strip():
             raise ValidationError("Password is required.")
 
-    # Find the user by username.
+        # Find the user by username.
         user_data = self.user_repository.get_by_username(username)
 
-    # Use the same error message for unknown users and wrong passwords.
+        # Use the same error message for unknown users and wrong passwords.
         if user_data is None or not self.verify_password(
             password,
             user_data["password_hash"]
         ):
             raise AuthenticationError("Invalid username or password.")
 
-    # Convert the database row into a User object.
+        # Convert the database row into a User object.
         return User.from_dict(user_data)
 
     
