@@ -4,7 +4,7 @@ from logic.exceptions import ValidationError
 class User:
     """Represents a single user record."""
 
-    def __init__(self , user_id , username , password_hash , fullname , role , created_at = None):
+    def __init__(self , user_id , username , password_hash , full_name , role , created_at = None):
         """Initialize a user with its basic information."""
 
         # Validate the user role.
@@ -16,7 +16,7 @@ class User:
         self.user_id = user_id
         self.username = username
         self.password_hash = password_hash
-        self.fullname = fullname
+        self.full_name = full_name
         self.role = role
         self.created_at = created_at
     @classmethod
