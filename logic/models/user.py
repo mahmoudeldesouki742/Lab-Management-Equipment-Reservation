@@ -4,7 +4,16 @@ from logic.exceptions import ValidationError
 class User:
     """Represents a single user record."""
 
-    def __init__(self , user_id , username , password_hash , fullname , role , created_at = None):
+    def __init__(
+        self ,
+        user_id , 
+        username , 
+        password_hash , 
+        full_name , 
+        role , 
+        created_at = None
+    ):
+
         """Initialize a user with its basic information."""
 
         # Validate the user role.
@@ -16,7 +25,7 @@ class User:
         self.user_id = user_id
         self.username = username
         self.password_hash = password_hash
-        self.fullname = fullname
+        self.full_name = full_name
         self.role = role
         self.created_at = created_at
     @classmethod
@@ -27,8 +36,8 @@ class User:
         """Check if the user has an admin role."""
         return self.role == "Admin"
     def  is_researcher(self):
-            """Check if the user has a researcher role."""
-            return self.role == "Researcher"
+        """Check if the user has a researcher role."""
+        return self.role == "Researcher"
     def __repr__(self):
         """Return a safe string representation of the user."""
         return f"User({self.user_id}, {self.username}, {self.role})"
