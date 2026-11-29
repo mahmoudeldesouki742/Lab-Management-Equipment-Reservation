@@ -10,10 +10,14 @@ from logic.validators import (
     validate_password,
     validate_choice
 )
-from logic.exceptions import AuthenticationError, ValidationError
+from logic.exceptions import (
+    AuthenticationError,
+    ValidationError,
+    PermissionError
+)
 from data.database import Database
 from Config import ROLES
-from logic.exceptions import PermissionError
+
 
 ITERATIONS = 100_000
 
@@ -131,13 +135,8 @@ class AuthService :
         )
 
         # Return the newly created User object.
-        return User(
-            user_id=user_id,
-            username=username,
-            password_hash=password_hash,
-            full_name=full_name,
-            role=role
-        )
+        saved_user = self.user_repository.get_by_id(user_id)
+        return User.from_dict(saved_user)
 
     @staticmethod
     def require_admin(user):
