@@ -681,7 +681,54 @@ class TestReservationService(unittest.TestCase):
         # Make sure the new reservation was created.
         self.assertIsInstance(new_reservation, Reservation)
         self.assertEqual(new_reservation.status, "Pending")
+    def test_admin_create_reservation(self):
+        """Test that an admin can create a reservation."""
 
+        start_time, end_time = self.get_future_times()
+
+        reservation = self.service.create_reservation(
+            self.admin_id,
+            self.equipment_id,
+            start_time,
+            end_time,
+            "Admin research project"
+        )
+
+        self.assertIsInstance(reservation, Reservation)
+        self.assertEqual(reservation.user_id, self.admin_id)
+        self.assertEqual(reservation.status, "Pending")
+    def test_create_reservation_invalid_purpose_type(self):
+        """Test that purpose must be a string."""
+
+        start_time, end_time = self.get_future_times()
+
+        with self.assertRaises(ValidationError):
+            self.service.create_reservation(
+            self.researcher_id,
+            self.equipment_id,
+            start_time,
+            end_time,
+            123
+        )        
+    def test_researcher_cannot_complete_reservation(self):
+        """Test that a researcher cannot complete a reservation."""
+
+        reservation = self.create_test_reservation()
+
+        # Admin approves the reservation first.
+        self.service._change_status(
+            reservation.reservation_id,
+            "Approved",
+            self.admin_id
+        )
+
+            # Researcher cannot complete the reservation.
+        with self.assertRaises(PermissionError):
+            self.service._change_status(
+            reservation.reservation_id,
+            "Completed",
+            self.researcher_id
+        )        
 
 if __name__ == "__main__":
     unittest.main()
