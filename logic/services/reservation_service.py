@@ -83,6 +83,27 @@ class ReservationService:
             raise NotFoundError("Reservation not found.")
 
         return self._get_or_raise(reservation_id)
+
+    def get_all_reservations(self):
+        """Return all reservations."""
+
+        reservations = self.reservation_repository.get_all()
+
+        return [
+            Reservation.from_dict(item)
+            for item in reservations
+        ]
+
+
+    def get_user_reservations(self, user_id):
+        """Return reservations belonging to a specific user."""
+
+        reservations = self.reservation_repository.get_by_user(user_id)
+
+        return [
+            Reservation.from_dict(item)
+            for item in reservations
+        ]
     
     def _parse_time(self, value, field_name):
         try:
