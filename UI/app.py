@@ -16,6 +16,7 @@ from UI.theme import (
 )
 
 from UI.dashboard_view import DashboardView
+from UI.equipment_view import EquipmentView
 
 
 class App:
@@ -26,7 +27,7 @@ class App:
     - إنشاء النافذة الرئيسية.
     - إنشاء Sidebar و Topbar.
     - التحكم في التنقل بين الصفحات.
-    - عرض DashboardView.
+    - عرض الصفحات المختلفة.
     - تطبيق صلاحيات Admin و Researcher.
     """
 
@@ -114,7 +115,7 @@ class App:
 
         self.sidebar.pack_propagate(False)
 
-        # إنشاء محتويات القائمة الجانبية
+        # إنشاء القائمة الجانبية
         self.build_sidebar()
 
         # =============================================
@@ -424,6 +425,10 @@ class App:
         for widget in self.page_container.winfo_children():
             widget.destroy()
 
+    # =================================================
+    # Dashboard
+    # =================================================
+
     def show_dashboard(self):
         """عرض Dashboard."""
 
@@ -433,7 +438,6 @@ class App:
 
         self.set_active_nav("dashboard")
 
-        # DashboardView تنشئ main_frame وتعرضه بنفسها
         DashboardView(
             parent=self.page_container,
             current_user=self.current_user,
@@ -442,6 +446,10 @@ class App:
             maintenance_service=self.maintenance_service,
             on_navigate=self.navigate_to
         )
+
+    # =================================================
+    # Navigation
+    # =================================================
 
     def navigate_to(self, page_name):
         """التحكم في التنقل بين صفحات التطبيق."""
@@ -475,28 +483,41 @@ class App:
 
             return
 
-        # تحديث الصفحة الحالية
+        # حذف الصفحة القديمة
         self.clear_page()
 
         self.active_page = page_name
 
         self.set_active_nav(page_name)
 
-        # عناوين الصفحات
-        page_titles = {
-            "equipment": "Equipment",
+        # ---------------------------------------------
+        # Equipment Page
+        # ---------------------------------------------
 
+        if page_name == "equipment":
+
+            EquipmentView(
+                parent=self.page_container,
+                current_user=self.current_user,
+                equipment_service=self.equipment_service
+            )
+
+            return
+
+        # ---------------------------------------------
+        # Other Pages (Temporary Placeholders)
+        # ---------------------------------------------
+
+        page_titles = {
             "reservations": (
                 "Reservations"
                 if self.is_admin
                 else "My Reservations"
             ),
-
             "maintenance": "Maintenance",
             "reports": "Reports"
         }
 
-        # Placeholder مؤقت للصفحات غير المكتملة
         tk.Label(
             self.page_container,
             text=page_titles[page_name],

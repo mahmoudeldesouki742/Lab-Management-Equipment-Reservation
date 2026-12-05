@@ -2,48 +2,27 @@
 from types import SimpleNamespace
 
 from UI.app import App
+from logic.services.equipment_service import EquipmentService
 
 
+# =========================================================
 # مستخدم تجريبي
+# =========================================================
+
 class DemoUser:
 
     def __init__(self):
         self.user_id = 1
-        self.full_name = "Demo Admin"
+        self.full_name = "Mahmoud EL Desouki"
 
     def is_admin(self):
         return True
 
 
-# بيانات معدات تجريبية
-class DemoEquipmentService:
-
-    def get_all_equipment(self):
-        return [
-            SimpleNamespace(
-                equipment_id=1,
-                name="Microscope",
-                status="Available"
-            ),
-            SimpleNamespace(
-                equipment_id=2,
-                name="Centrifuge",
-                status="Under Maintenance"
-            ),
-            SimpleNamespace(
-                equipment_id=3,
-                name="Spectrometer",
-                status="Available"
-            ),
-            SimpleNamespace(
-                equipment_id=4,
-                name="Old Computer",
-                status="Retired"
-            ),
-        ]
-
-
+# =========================================================
 # بيانات حجوزات تجريبية
+# =========================================================
+
 class DemoReservationService:
 
     def get_all_reservations(self):
@@ -67,7 +46,10 @@ class DemoReservationService:
         ]
 
 
+# =========================================================
 # بيانات صيانة تجريبية
+# =========================================================
+
 class DemoMaintenanceService:
 
     def get_all_maintenance(self):
@@ -82,16 +64,24 @@ class DemoMaintenanceService:
         ]
 
 
+# =========================================================
+# تشغيل التطبيق
+# =========================================================
+
 def main():
 
-    # إنشاء الخدمات التجريبية
+    # إنشاء المستخدم التجريبي
     user = DemoUser()
 
-    equipment_service = DemoEquipmentService()
+    # إنشاء EquipmentService الحقيقي
+    # سيستخدم قاعدة البيانات والتصنيفات الفعلية
+    equipment_service = EquipmentService()
+
+    # إنشاء الخدمات التجريبية الأخرى
     reservation_service = DemoReservationService()
     maintenance_service = DemoMaintenanceService()
 
-    # تشغيل التطبيق بالكامل
+    # إنشاء التطبيق
     app = App(
         current_user=user,
         equipment_service=equipment_service,
@@ -99,6 +89,7 @@ def main():
         maintenance_service=maintenance_service
     )
 
+    # تشغيل التطبيق
     app.run()
 
 
