@@ -1,3 +1,4 @@
+
 """
 Main
 ----
@@ -10,8 +11,6 @@ Main
 4. لو قفل النافذة الرئيسية بالـ X يتقفل البرنامج.
 """
 
-from types import SimpleNamespace
-
 from UI.app import App
 from UI.login_view import LoginView
 
@@ -19,25 +18,7 @@ from UI.login_view import LoginView
 from logic.services.auth_service import AuthService
 from logic.services.equipment_service import EquipmentService
 from logic.services.reservation_service import ReservationService
-
-
-# =========================================================
-# بيانات صيانة تجريبية (لحد ما نربط الصيانة بالداتا بيز)
-# =========================================================
-
-class DemoMaintenanceService:
-    """خدمة صيانة وهمية بترجع بيانات ثابتة عشان الـ Dashboard يشتغل."""
-
-    def get_all_maintenance(self):
-        return [
-            SimpleNamespace(
-                maintenance_id=1,
-                equipment_id=2,
-                description="Centrifuge needs repair",
-                status="Open",
-                reported_at="2026-12-02"
-            )
-        ]
+from logic.services.maintenance_service import MaintenanceService
 
 
 # =========================================================
@@ -50,17 +31,14 @@ def run_login(auth_service):
     ترجع المستخدم لو نجح الدخول، أو None لو النافذة اتقفلت.
     """
 
-    # نحفظ المستخدم هنا عشان نقدر نرجعه بعد ما النافذة تتقفل
     result = {"user": None}
 
     def on_success(user):
-        """بتتنادى من شاشة الدخول بعد نجاح تسجيل الدخول."""
-
         result["user"] = user
-        login.root.destroy()      # نقفل نافذة الدخول
+        login.root.destroy()
 
     login = LoginView(auth_service, on_success)
-    login.run()                   # بتفضل شغالة لحد ما النافذة تتقفل
+    login.run()
 
     return result["user"]
 
@@ -71,11 +49,11 @@ def run_login(auth_service):
 
 def main():
 
-    # إنشاء الخدمات مرة واحدة وتستخدم في كل الجلسات
+    # إنشاء الخدمات الحقيقية مرة واحدة
     auth_service = AuthService()
     equipment_service = EquipmentService()
     reservation_service = ReservationService()
-    maintenance_service = DemoMaintenanceService()
+    maintenance_service = MaintenanceService()
 
     # الحلقة دي بتخلي Sign out يرجّعنا لشاشة الدخول
     while True:
@@ -83,7 +61,7 @@ def main():
         # 1) شاشة الدخول
         user = run_login(auth_service)
 
-        # المستخدم قفل نافذة الدخول من غير ما يسجل: نخرج من البرنامج
+        # المستخدم قفل نافذة الدخول من غير تسجيل
         if user is None:
             break
 
@@ -95,14 +73,16 @@ def main():
             maintenance_service=maintenance_service
         )
 
-        app.run()    # بتفضل شغالة لحد ما النافذة الرئيسية تتقفل
+        app.run()
 
-        # 3) لو مش Sign out يبقى قفل البرنامج بالـ X: نخرج
-        #    (لو Sign out نكمل الحلقة ونرجع لشاشة الدخول)
+        # 3) لو قفل النافذة بالـ X نخرج من البرنامج
         if not app.logged_out:
             break
 
 
-# التشغيل بيبدأ من هنا لما تشغّل Main.py مباشرة
+# =========================================================
+# نقطة تشغيل البرنامج
+# =========================================================
+
 if __name__ == "__main__":
     main()

@@ -1,6 +1,6 @@
 from datetime import datetime
 
-from Config import DATETIME_FORMAT
+from Config import DATETIME_FORMAT, MAINTENANCE_STATUSES
 from data.database import Database
 from data.repositories.maintenance_repository import MaintenanceRepository
 from data.repositories.equipment_repository import EquipmentRepository
@@ -8,7 +8,6 @@ from data.repositories.user_repository import UserRepository
 from data.repositories.reservation_repository import ReservationRepository
 from data.repositories.history_repository import HistoryRepository
 
-from logic.models import equipment, user
 from logic.models.maintenance import Maintenance
 from logic.exceptions import (
     ValidationError,
@@ -20,6 +19,8 @@ from logic.validators import (
     validate_required,
     validate_positive_int
 )
+
+
 class MaintenanceService:
 
     def __init__(self, db_path=None):
@@ -69,7 +70,7 @@ class MaintenanceService:
 
         # 2. Check whether equipment exists
         equipment = self.equipment_repository.get_equipment(
-        equipment_id
+            equipment_id
         )
 
         if equipment is None:
@@ -122,7 +123,7 @@ class MaintenanceService:
         )
 
         return Maintenance.from_dict(maintenance_data)
-    
+
     def complete_maintenance(self, maintenance_id):
         """Complete a maintenance request and update equipment status."""
 
@@ -180,21 +181,77 @@ class MaintenanceService:
         )
 
         return Maintenance.from_dict(updated_data)
-    
+
+    def update_maintenance_status(self, maintenance_id, new_status):
+        """Change the status of a maintenance request."""
+
+        # 1. Validate the new status
+        if new_status not in MAINTENANCE_STATUSES:
+            raise ValidationError(
+                f"Invalid status: {new_status}."
+            )
+
+        # 2. Get the maintenance record
+        maintenance_data = self.maintenance_repository.get_maintenance(
+            maintenance_id
+        )
+
+        if maintenance_data is None:
+            raise NotFoundError("Maintenance not found.")
+
+        current_status = maintenance_data["status"]
+
+        if current_status == "Completed":
+            raise ValidationError(
+                "A completed maintenance request cannot be changed."
+            )
+
+        if current_status == new_status:
+            raise ValidationError(
+                "The selected status is already current."
+            )
+
+        # 3. Completing has its own logic (completed_at + equipment status)
+        if new_status == "Completed":
+            return self.complete_maintenance(maintenance_id)
+
+        # 4. Update status (completed_at stays empty)
+        updated = self.maintenance_repository.update_status(
+            maintenance_id,
+            new_status,
+            None
+        )
+
+        if not updated:
+            raise NotFoundError("Maintenance not found.")
+
+        # 5. Equipment stays under maintenance while the request is active
+        self.equipment_repository.update_status(
+            maintenance_data["equipment_id"],
+            "Under Maintenance"
+        )
+
+        # 6. Return the updated maintenance object
+        updated_data = self.maintenance_repository.get_maintenance(
+            maintenance_id
+        )
+
+        return Maintenance.from_dict(updated_data)
+
     def get_all_maintenance(self):
         """Return all maintenance records."""
 
         maintenance_records = self.maintenance_repository.get_all()
 
         return [
-        Maintenance(
-            maintenance_id=record["maintenance_id"],
-            equipment_id=record["equipment_id"],
-            reported_by=record["reported_by"],
-            description=record["description"],
-            status=record["status"],
-            reported_at=record["reported_at"],
-            completed_at=record["completed_at"]
-        )
-        for record in maintenance_records
-    ]
+            Maintenance(
+                maintenance_id=record["maintenance_id"],
+                equipment_id=record["equipment_id"],
+                reported_by=record["reported_by"],
+                description=record["description"],
+                status=record["status"],
+                reported_at=record["reported_at"],
+                completed_at=record["completed_at"]
+            )
+            for record in maintenance_records
+        ]
