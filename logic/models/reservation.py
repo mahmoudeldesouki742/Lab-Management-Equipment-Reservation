@@ -38,15 +38,29 @@ class Reservation:
         self.rejection_reason = rejection_reason
         self.created_at = created_at
 
+    
     @classmethod
     def from_dict(cls, row):
         """Create a Reservation object from a dictionary or database row."""
-        return cls(**dict(row))
 
-    def to_dict(self):
-        """Convert the reservation object into a dictionary."""
-        return dict(self.__dict__)
+        data = dict(row)
 
-    def is_final(self):
-        """Check whether the reservation has reached a final status."""
-        return self.status in ("Rejected", "Cancelled", "Completed")
+        allowed_fields = {
+            "reservation_id",
+            "user_id",
+            "equipment_id",
+            "start_time",
+            "end_time",
+            "purpose",
+            "status",
+            "rejection_reason",
+            "created_at",
+        }
+
+        reservation_data = {
+            key: value
+            for key, value in data.items()
+            if key in allowed_fields
+        }
+
+        return cls(**reservation_data)

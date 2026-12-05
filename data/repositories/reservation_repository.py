@@ -51,18 +51,11 @@ class ReservationRepository:
         try:
             with closing(self.database.db.cursor()) as cursor:
                 cursor.execute("""
-                SELECT
-                    Reservations.*,
-                    Equipment.name AS equipment_name,
-                    Users.full_name AS user_name
-                FROM Reservations
-                JOIN Equipment
-                    ON Reservations.equipment_id = Equipment.equipment_id
-                JOIN Users
-                    ON Reservations.user_id = Users.user_id
-                WHERE Reservations.user_id = ?
-                ORDER BY Reservations.created_at DESC
-            """, (user_id,))
+                    SELECT *
+                    FROM Reservations
+                    WHERE user_id = ?
+                    ORDER BY created_at DESC
+                """, (user_id,))
 
                 rows = cursor.fetchall()
 
@@ -71,26 +64,23 @@ class ReservationRepository:
         except sqlite3.Error as error:
             raise DataAccessError(str(error)) from error
 
+    
     def get_all(self):
         try:
             with closing(self.database.db.cursor()) as cursor:
-                cursor.execute(""" 
-                                    SELECT
-                                        Reservations.*,
-                                        Equipment.name AS equipment_name,
-                                        Users.full_name AS user_name
-                                    FROM Reservations
-                                    JOIN Equipment
-                                    ON Reservations.equipment_id = Equipment.equipment_id
-                                    JOIN Users
-                                    ON Reservations.user_id = Users.user_id
-                                    ORDER BY Reservations.created_at DESC;""")
+                cursor.execute("""
+                    SELECT *
+                    FROM Reservations
+                    ORDER BY created_at DESC
+                """)
+
                 rows = cursor.fetchall()
-                
+
             return [dict(item) for item in rows]
-                
+
         except sqlite3.Error as error:
             raise DataAccessError(str(error)) from error
+
 
     def find_conflicts(self, equipment_id, start_time, end_time):
         try:
