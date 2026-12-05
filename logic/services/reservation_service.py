@@ -233,15 +233,14 @@ class ReservationService:
     def get_equipment_options(self):
         """قائمة المعدات (id, name, status) لاستخدامها في الفلاتر وفورم الحجز."""
 
-        # الاسم المتفق عليه get_all_equipment في الأول
-        for method_name in ("get_all_equipment", "get_all", "list_equipment"):
+        # عدّل اسم الدالة هنا لو الـ EquipmentRepository عندك اسمها مختلف
+        for method_name in ("get_all", "get_all_equipment", "list_equipment"):
             method = getattr(self.equipment_repository, method_name, None)
 
             if method:
                 return [
                     {
-                        # اسم العمود في جدول Equipment هو equipment_id
-                        "id": item["equipment_id"],
+                        "id": item["id"],
                         "name": item["name"],
                         "status": item["status"],
                     }

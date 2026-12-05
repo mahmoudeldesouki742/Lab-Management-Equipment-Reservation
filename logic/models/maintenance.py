@@ -30,14 +30,15 @@ class Maintenance:
 
     @classmethod
     def from_dict(cls, row):
-        """Create a Maintenance object from a dictionary or database row."""
-        return cls(**dict(row))
-    
-    def to_dict(self):
-        """Convert the Maintenance object into a dictionary."""
-        return dict(self.__dict__)
-    
-    def is_completed(self):
-        return self.status == "Completed"
+        data = dict(row)
 
+        return cls(
+        maintenance_id=data["maintenance_id"],
+        equipment_id=data["equipment_id"],
+        reported_by=data["reported_by"],
+        description=data["description"],
+        status=data["status"],
+        reported_at=data["reported_at"],
+        completed_at=data.get("completed_at")
+    )
   

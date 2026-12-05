@@ -18,6 +18,9 @@ from UI.theme import (
 from UI.dashboard_view import DashboardView
 from UI.equipment_view import EquipmentView
 from UI.reservation_view import ReservationsView
+from UI.maintenance_view import MaintenanceView
+
+
 class App:
     """
     Main application window for LabShare.
@@ -71,10 +74,8 @@ class App:
 
         self.build_layout()
 
-        # عرض Dashboard عند تشغيل التطبيق
         self.show_dashboard()
 
-        # التعامل مع إغلاق النافذة
         self.root.protocol(
             "WM_DELETE_WINDOW",
             self.on_close
@@ -85,9 +86,7 @@ class App:
     # =================================================
 
     def build_layout(self):
-        """إنشاء الهيكل الأساسي للتطبيق."""
 
-        # الحاوية الرئيسية
         self.main_container = tk.Frame(
             self.root,
             bg=MAIN_BG
@@ -98,9 +97,7 @@ class App:
             expand=True
         )
 
-        # =============================================
         # Sidebar
-        # =============================================
 
         self.sidebar = tk.Frame(
             self.main_container,
@@ -115,12 +112,9 @@ class App:
 
         self.sidebar.pack_propagate(False)
 
-        # إنشاء القائمة الجانبية
         self.build_sidebar()
 
-        # =============================================
         # Main Content
-        # =============================================
 
         self.content_container = tk.Frame(
             self.main_container,
@@ -133,10 +127,8 @@ class App:
             expand=True
         )
 
-        # Topbar
         self.build_topbar()
 
-        # Page Container
         self.page_container = tk.Frame(
             self.content_container,
             bg=MAIN_BG
@@ -152,11 +144,8 @@ class App:
     # =================================================
 
     def build_sidebar(self):
-        """إنشاء القائمة الجانبية."""
 
-        # ---------------------------------------------
         # Project Logo
-        # ---------------------------------------------
 
         logo_frame = tk.Frame(
             self.sidebar,
@@ -188,9 +177,7 @@ class App:
             pady=(5, 0)
         )
 
-        # ---------------------------------------------
         # Navigation Menu
-        # ---------------------------------------------
 
         nav_frame = tk.Frame(
             self.sidebar,
@@ -215,6 +202,7 @@ class App:
         )
 
         # Dashboard
+
         self.add_nav_button(
             nav_frame,
             "Dashboard",
@@ -223,6 +211,7 @@ class App:
         )
 
         # Equipment
+
         self.add_nav_button(
             nav_frame,
             "Equipment",
@@ -231,6 +220,7 @@ class App:
         )
 
         # Admin Pages
+
         if self.is_admin:
 
             self.add_nav_button(
@@ -255,6 +245,7 @@ class App:
             )
 
         # Researcher Pages
+
         else:
 
             self.add_nav_button(
@@ -264,9 +255,7 @@ class App:
                 "reservations"
             )
 
-        # ---------------------------------------------
         # User Information
-        # ---------------------------------------------
 
         user_frame = tk.Frame(
             self.sidebar,
@@ -321,7 +310,6 @@ class App:
     # =================================================
 
     def add_nav_button(self, parent, text, command, page_name):
-        """إنشاء زر تنقل وإضافته إلى القائمة."""
 
         button = tk.Button(
             parent,
@@ -348,7 +336,6 @@ class App:
         self.nav_buttons[page_name] = button
 
     def set_active_nav(self, page_name):
-        """تغيير شكل زر الصفحة النشطة."""
 
         for name, button in self.nav_buttons.items():
 
@@ -371,7 +358,6 @@ class App:
     # =================================================
 
     def build_topbar(self):
-        """إنشاء الشريط العلوي."""
 
         self.topbar = tk.Frame(
             self.content_container,
@@ -385,7 +371,6 @@ class App:
 
         self.topbar.pack_propagate(False)
 
-        # Application Title
         tk.Label(
             self.topbar,
             text="Laboratory Management System",
@@ -397,7 +382,6 @@ class App:
             padx=25
         )
 
-        # Current User
         user_name = getattr(
             self.current_user,
             "full_name",
@@ -420,7 +404,6 @@ class App:
     # =================================================
 
     def clear_page(self):
-        """حذف محتويات الصفحة الحالية."""
 
         for widget in self.page_container.winfo_children():
             widget.destroy()
@@ -430,7 +413,6 @@ class App:
     # =================================================
 
     def show_dashboard(self):
-        """عرض Dashboard."""
 
         self.clear_page()
 
@@ -452,14 +434,15 @@ class App:
     # =================================================
 
     def navigate_to(self, page_name):
-        """التحكم في التنقل بين صفحات التطبيق."""
 
-        # العودة إلى Dashboard
+        # Dashboard
+
         if page_name == "dashboard":
             self.show_dashboard()
             return
 
-        # الصفحات المتاحة
+        # Allowed Pages
+
         allowed_pages = {
             "equipment",
             "reservations",
@@ -470,7 +453,8 @@ class App:
         if page_name not in allowed_pages:
             return
 
-        # التحقق من الصلاحيات
+        # Permissions
+
         if not self.is_admin and page_name in {
             "maintenance",
             "reports"
@@ -483,7 +467,8 @@ class App:
 
             return
 
-        # حذف الصفحة القديمة
+        # Clear Previous Page
+
         self.clear_page()
 
         self.active_page = page_name
@@ -503,7 +488,8 @@ class App:
             )
 
             return
-                # ---------------------------------------------
+
+        # ---------------------------------------------
         # Reservations Page
         # ---------------------------------------------
 
@@ -519,61 +505,67 @@ class App:
             return
 
         # ---------------------------------------------
-        # Other Pages (Temporary Placeholders)
+        # Maintenance Page
         # ---------------------------------------------
 
-        page_titles = {
-            "reservations": (
-                "Reservations"
-                if self.is_admin
-                else "My Reservations"
-            ),
-            "maintenance": "Maintenance",
-            "reports": "Reports"
-        }
+        if page_name == "maintenance":
 
-        tk.Label(
-            self.page_container,
-            text=page_titles[page_name],
-            bg=MAIN_BG,
-            fg="#111c2e",
-            font=FONT_SUBTITLE
-        ).pack(
-            anchor="w",
-            padx=25,
-            pady=25
-        )
+            MaintenanceView(
+                parent=self.page_container,
+                current_user=self.current_user,
+                maintenance_service=self.maintenance_service,
+                equipment_service=self.equipment_service
+            )
 
-        tk.Label(
-            self.page_container,
-            text="This page is not connected yet.",
-            bg=MAIN_BG,
-            fg=TEXT_MUTED,
-            font=FONT_NORMAL
-        ).pack(
-            anchor="w",
-            padx=25
-        )
+            return
+
+        # ---------------------------------------------
+        # Reports Page (Temporary Placeholder)
+        # ---------------------------------------------
+
+        if page_name == "reports":
+
+            tk.Label(
+                self.page_container,
+                text="Reports",
+                bg=MAIN_BG,
+                fg="#111c2e",
+                font=FONT_SUBTITLE
+            ).pack(
+                anchor="w",
+                padx=25,
+                pady=25
+            )
+
+            tk.Label(
+                self.page_container,
+                text="This page is not connected yet.",
+                bg=MAIN_BG,
+                fg=TEXT_MUTED,
+                font=FONT_NORMAL
+            ).pack(
+                anchor="w",
+                padx=25
+            )
 
     # =================================================
     # Application Control
     # =================================================
 
     def on_close(self):
-        """إغلاق النافذة الرئيسية."""
 
         self.root.destroy()
-      
+
     def logout(self):
-        """تسجيل الخروج والعودة لشاشة الدخول."""
 
         if messagebox.askyesno(
             "Sign out",
             "Are you sure you want to sign out?"
         ):
+
             self.logged_out = True
             self.root.destroy()
+
     def run(self):
-        """بدء تشغيل التطبيق."""
 
         self.root.mainloop()
