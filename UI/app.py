@@ -17,8 +17,7 @@ from UI.theme import (
 
 from UI.dashboard_view import DashboardView
 from UI.equipment_view import EquipmentView
-
-
+from UI.reservation_view import ReservationsView
 class App:
     """
     Main application window for LabShare.
@@ -64,6 +63,7 @@ class App:
 
         self.active_page = None
         self.nav_buttons = {}
+        self.logged_out = False
 
         # =============================================
         # Build Application
@@ -503,6 +503,20 @@ class App:
             )
 
             return
+                # ---------------------------------------------
+        # Reservations Page
+        # ---------------------------------------------
+
+        if page_name == "reservations":
+
+            ReservationsView(
+                parent=self.page_container,
+                current_user=self.current_user,
+                reservation_service=self.reservation_service,
+                equipment_service=self.equipment_service
+            )
+
+            return
 
         # ---------------------------------------------
         # Other Pages (Temporary Placeholders)
@@ -549,7 +563,16 @@ class App:
         """إغلاق النافذة الرئيسية."""
 
         self.root.destroy()
+      
+    def logout(self):
+        """تسجيل الخروج والعودة لشاشة الدخول."""
 
+        if messagebox.askyesno(
+            "Sign out",
+            "Are you sure you want to sign out?"
+        ):
+            self.logged_out = True
+            self.root.destroy()
     def run(self):
         """بدء تشغيل التطبيق."""
 

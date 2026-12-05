@@ -185,4 +185,66 @@ class ReservationService:
 
         # 10. Return Reservation object
         return self._get_or_raise(reservation_id)
-    
+       # ---------- Public status actions ----------
+
+    def approve(self, reservation_id, admin_id, notes=None):
+        return self._change_status(
+            reservation_id, "Approved", admin_id, notes=notes
+        )
+
+    def reject(self, reservation_id, admin_id, reason, notes=None):
+        return self._change_status(
+            reservation_id, "Rejected", admin_id,
+            notes=notes, reason=reason
+        )
+
+    def cancel(self, reservation_id, user_id, notes=None):
+        return self._change_status(
+            reservation_id, "Cancelled", user_id, notes=notes
+        )
+
+    def complete(self, reservation_id, admin_id, notes=None):
+        return self._change_status(
+            reservation_id, "Completed", admin_id, notes=notes
+        )
+
+    # ---------- Lookups used by the UI ----------
+
+    def get_user_name(self, user_id):
+        user = self.user_repository.get_by_id(user_id)
+
+        if user is None:
+            return f"User #{user_id}"
+
+        for key in ("full_name", "name", "username"):
+            if user[key] if key in user.keys() else None:
+                return user[key]
+
+        return f"User #{user_id}"
+
+    def get_equipment_name(self, equipment_id):
+        equipment = self.equipment_repository.get_equipment(equipment_id)
+
+        if equipment is None:
+            return f"Equipment #{equipment_id}"
+
+        return equipment["name"]
+
+    def get_equipment_options(self):
+        """قائمة المعدات (id, name, status) لاستخدامها في الفلاتر وفورم الحجز."""
+
+        # عدّل اسم الدالة هنا لو الـ EquipmentRepository عندك اسمها مختلف
+        for method_name in ("get_all", "get_all_equipment", "list_equipment"):
+            method = getattr(self.equipment_repository, method_name, None)
+
+            if method:
+                return [
+                    {
+                        "id": item["id"],
+                        "name": item["name"],
+                        "status": item["status"],
+                    }
+                    for item in method()
+                ]
+
+        return []
