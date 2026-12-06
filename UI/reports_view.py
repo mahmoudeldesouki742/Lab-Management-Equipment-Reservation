@@ -9,6 +9,7 @@ from Config import DATETIME_FORMAT
 from UI.theme import (
     MAIN_BG,
     CARD_BG,
+    TEXT_LIGHT,
     TEXT_MUTED,
     FONT_NORMAL,
     FONT_MEDIUM,
@@ -26,33 +27,48 @@ class ReportsView:
         reservation_service,
         maintenance_service
     ):
+        # Save the services used to get report data.
         self.equipment_service = equipment_service
         self.reservation_service = reservation_service
         self.maintenance_service = maintenance_service
 
+        # Store the parent frame.
         self.parent = parent
+
+        # Store the selected date range.
         self.date_range = "Last 30 Days"
 
+        # Store report data for CSV export.
         self.report_data = {}
+
+        # Store equipment utilization data.
         self.utilization_data = []
+
+        # Store recent activity data.
         self.activity_data = []
 
+        # Configure the page.
         self.parent.configure(bg=MAIN_BG)
 
+        # Build the page.
         self.build_page()
+
+        # Load report data.
         self.refresh_report()
 
-    # ==========================================
+    # ------------------------------------------
     # Helper Functions
-    # ==========================================
+    # ------------------------------------------
 
     def get_value(self, item, key, default=None):
+        # Get a value from a dictionary or model object.
         if isinstance(item, dict):
             return item.get(key, default)
 
         return getattr(item, key, default)
 
     def parse_datetime(self, value):
+        # Convert a date string into a datetime object.
         if isinstance(value, datetime):
             return value
 
@@ -62,22 +78,19 @@ class ReportsView:
         formats = [
             DATETIME_FORMAT,
             "%Y-%m-%d",
-            "%Y-%m-%d %H:%M:%S",
-            "%Y-%m-%dT%H:%M:%S"
+            "%Y-%m-%d %H:%M:%S"
         ]
 
         for date_format in formats:
             try:
-                return datetime.strptime(
-                    str(value),
-                    date_format
-                )
+                return datetime.strptime(str(value), date_format)
             except (ValueError, TypeError):
                 continue
 
         return None
 
     def get_period_start(self):
+        # Get the beginning of the selected date range.
         if self.date_range == "Last 30 Days":
             return datetime.now() - timedelta(days=30)
 
@@ -87,11 +100,7 @@ class ReportsView:
         return None
 
     def is_in_period(self, date_value):
-        """
-        التاريخ لازم يكون بين بداية الفترة ودلوقتي.
-        مناسبة للسجلات اللي تاريخها دايمًا في الماضي (زي تاريخ الإبلاغ عن الصيانة).
-        """
-
+        # Check whether a record belongs to the selected period.
         period_start = self.get_period_start()
 
         if period_start is None:
@@ -104,37 +113,16 @@ class ReportsView:
 
         return period_start <= record_date <= datetime.now()
 
-    def is_since_period_start(self, date_value):
-        """
-        التاريخ لازم يكون بعد بداية الفترة، من غير حد أقصى.
-        مناسبة للحجوزات، لأن الحجز بيبدأ في المستقبل (Pending / Approved)
-        ولازم يظهر في التقرير.
-        """
-
-        period_start = self.get_period_start()
-
-        if period_start is None:
-            return True
-
-        record_date = self.parse_datetime(date_value)
-
-        if record_date is None:
-            return False
-
-        return record_date >= period_start
-
     def get_status_count(self, records, status):
-        target_status = status.strip().lower()
-
+        # Count records with a specific status.
         return sum(
-            1
-            for record in records
-            if str(
-                self.get_value(record, "status", "")
-            ).strip().lower() == target_status
+            1 for record in records
+            if str(self.get_value(record, "status", "")).lower()
+            == status.lower()
         )
 
     def get_status_color(self, status):
+        # Return a color based on the status.
         colors = {
             "completed": "#10b981",
             "approved": "#3b6cf6",
@@ -142,13 +130,14 @@ class ReportsView:
             "rejected": "#ef4444",
             "cancelled": "#8a96a8",
             "in progress": "#f59e0b",
-            "open": "#ef4444",
+            "open": "#f59e0b",
             "closed": "#10b981"
         }
 
-        return colors.get(status.strip().lower(), "#8a96a8")
+        return colors.get(status.lower(), "#8a96a8")
 
     def create_colored_bar(self, parent, percentage, color):
+        # Draw a colored horizontal bar using Canvas.
         bar = tk.Canvas(
             parent,
             height=10,
@@ -159,22 +148,14 @@ class ReportsView:
 
         def draw_bar(event=None):
             bar.delete("progress")
-
             width = bar.winfo_width()
-
             if width <= 1:
                 return
 
-            filled_width = (
-                width * max(0, min(percentage, 100)) / 100
-            )
-
+            filled_width = width * max(0, min(percentage, 100)) / 100
             if filled_width > 0:
                 bar.create_rectangle(
-                    0,
-                    0,
-                    filled_width,
-                    10,
+                    0, 0, filled_width, 10,
                     fill=color,
                     outline="",
                     tags="progress"
@@ -186,16 +167,16 @@ class ReportsView:
 
         return bar
 
-    # ==========================================
+    # ------------------------------------------
     # Page Layout
-    # ==========================================
+    # ------------------------------------------
 
     def build_page(self):
+        # Create the main page container.
         self.main_frame = tk.Frame(
             self.parent,
             bg=MAIN_BG
         )
-
         self.main_frame.pack(
             fill="both",
             expand=True,
@@ -203,51 +184,53 @@ class ReportsView:
             pady=20
         )
 
+        # Create the page header.
         self.build_header()
 
+        # Create the summary cards.
         self.cards_frame = tk.Frame(
             self.main_frame,
             bg=MAIN_BG
         )
-
         self.cards_frame.pack(
             fill="x",
             pady=(18, 16)
         )
 
+        # Create the first row of report sections.
         self.first_row = tk.Frame(
             self.main_frame,
             bg=MAIN_BG
         )
-
         self.first_row.pack(
             fill="both",
             expand=True,
             pady=(0, 16)
         )
 
+        # Create the second row of report sections.
         self.second_row = tk.Frame(
             self.main_frame,
             bg=MAIN_BG
         )
-
         self.second_row.pack(
             fill="both",
             expand=True,
             pady=(0, 16)
         )
 
+        # Create the recent activity section.
         self.activity_frame = self.create_section(
             self.main_frame,
             "Recent Activity",
             "Latest system activity"
         )
-
         self.activity_frame.pack(
             fill="both",
             expand=True
         )
 
+        # Build each report section.
         self.build_reservations_section()
         self.build_top_equipment_section()
         self.build_utilization_section()
@@ -255,18 +238,18 @@ class ReportsView:
         self.build_activity_section()
 
     def build_header(self):
+        # Create the header container.
         header = tk.Frame(
             self.main_frame,
             bg=MAIN_BG
         )
-
         header.pack(fill="x")
 
+        # Create the title and subtitle.
         title_frame = tk.Frame(
             header,
             bg=MAIN_BG
         )
-
         title_frame.pack(side="left")
 
         tk.Label(
@@ -285,6 +268,7 @@ class ReportsView:
             fg=TEXT_MUTED
         ).pack(anchor="w", pady=(4, 0))
 
+        # Create the date filter.
         self.date_filter = ttk.Combobox(
             header,
             values=[
@@ -296,20 +280,18 @@ class ReportsView:
             width=16,
             font=FONT_NORMAL
         )
-
         self.date_filter.set("Last 30 Days")
-
         self.date_filter.pack(
             side="right",
             padx=(10, 0),
             pady=5
         )
-
         self.date_filter.bind(
             "<<ComboboxSelected>>",
             self.change_date_range
         )
 
+        # Create the CSV export button.
         export_button = tk.Button(
             header,
             text="↓ Export CSV",
@@ -324,14 +306,14 @@ class ReportsView:
             padx=16,
             pady=9
         )
-
         export_button.pack(side="right")
 
-    # ==========================================
+    # ------------------------------------------
     # Reusable UI Components
-    # ==========================================
+    # ------------------------------------------
 
     def create_card(self, parent):
+        # Create a white card with a light border.
         return tk.Frame(
             parent,
             bg=CARD_BG,
@@ -340,13 +322,14 @@ class ReportsView:
         )
 
     def create_section(self, parent, title, subtitle=None):
+        # Create a report section.
         section = self.create_card(parent)
 
+        # Create the section header.
         header = tk.Frame(
             section,
             bg=CARD_BG
         )
-
         header.pack(
             fill="x",
             padx=16,
@@ -372,14 +355,8 @@ class ReportsView:
 
         return section
 
-    def create_summary_card(
-        self,
-        parent,
-        title,
-        value,
-        subtitle,
-        color
-    ):
+    def create_summary_card(self, parent, title, value, subtitle, color):
+        # Create one summary card.
         card = self.create_card(parent)
 
         tk.Label(
@@ -420,35 +397,25 @@ class ReportsView:
 
         return card
 
-    def create_progress_row(
-        self,
-        parent,
-        title,
-        value,
-        total,
-        color
-    ):
+    def create_progress_row(self, parent, title, value, total, color):
+        # Create one row containing a label and progress bar.
         row = tk.Frame(
             parent,
             bg=CARD_BG
         )
-
         row.pack(
             fill="x",
             padx=16,
             pady=7
         )
 
-        percentage = (
-            value / total * 100
-            if total else 0
-        )
+        # Calculate the percentage.
+        percentage = (value / total * 100) if total else 0
 
         top = tk.Frame(
             row,
             bg=CARD_BG
         )
-
         top.pack(fill="x")
 
         tk.Label(
@@ -467,25 +434,25 @@ class ReportsView:
             fg=TEXT_MUTED
         ).pack(side="right")
 
-        self.create_colored_bar(
+        # Create the colored progress bar.
+        progress = self.create_colored_bar(
             row,
             percentage,
             color
         )
 
-    # ==========================================
-    # Summary Cards
-    # ==========================================
+        return progress
 
-    def build_summary_cards(
-        self,
-        equipment,
-        reservations,
-        maintenance
-    ):
+    # ------------------------------------------
+    # Summary Cards
+    # ------------------------------------------
+
+    def build_summary_cards(self, equipment, reservations, maintenance):
+        # Remove old summary cards.
         for widget in self.cards_frame.winfo_children():
             widget.destroy()
 
+        # Calculate the summary values.
         total_equipment = len(equipment)
         total_reservations = len(reservations)
 
@@ -497,28 +464,24 @@ class ReportsView:
         total_maintenance = len(maintenance)
 
         active_equipment = sum(
-            1
-            for item in equipment
-            if str(
-                self.get_value(item, "status", "")
-            ).strip().lower() == "available"
+            1 for item in equipment
+            if self.get_value(item, "status", "") == "Available"
         )
 
-        offline_equipment = (
-            total_equipment - active_equipment
-        )
+        offline_equipment = total_equipment - active_equipment
 
-        # طلبات الصيانة اللي لسه ماتبدأش (حالتها Open)
-        open_maintenance = self.get_status_count(
+        pending_maintenance = self.get_status_count(
             maintenance,
-            "Open"
+            "Pending"
         )
 
+        # Calculate the completion rate.
         completion_rate = (
             completed_reservations / total_reservations * 100
             if total_reservations else 0
         )
 
+        # Create the four cards.
         cards = [
             (
                 "Total Equipment",
@@ -541,11 +504,12 @@ class ReportsView:
             (
                 "Maintenance",
                 total_maintenance,
-                f"{open_maintenance} open request(s)",
+                f"{pending_maintenance} pending action",
                 "#f59e0b"
             )
         ]
 
+        # Display the cards in four columns.
         for column in range(4):
             self.cards_frame.columnconfigure(
                 column,
@@ -557,7 +521,6 @@ class ReportsView:
                 self.cards_frame,
                 *card_data
             )
-
             card.grid(
                 row=0,
                 column=index,
@@ -565,9 +528,9 @@ class ReportsView:
                 padx=(0 if index == 0 else 8, 0)
             )
 
-    # ==========================================
+    # ------------------------------------------
     # Reservations Overview
-    # ==========================================
+    # ------------------------------------------
 
     def build_reservations_section(self):
         self.reservations_section = self.create_section(
@@ -575,7 +538,6 @@ class ReportsView:
             "Reservations Overview",
             "By status"
         )
-
         self.reservations_section.pack(
             side="left",
             fill="both",
@@ -587,7 +549,6 @@ class ReportsView:
             self.reservations_section,
             bg=CARD_BG
         )
-
         self.reservations_content.pack(
             fill="both",
             expand=True,
@@ -595,9 +556,11 @@ class ReportsView:
         )
 
     def update_reservations_section(self, reservations):
+        # Clear the old status rows.
         for widget in self.reservations_content.winfo_children():
             widget.destroy()
 
+        # Define the statuses to display.
         statuses = [
             "Completed",
             "Approved",
@@ -608,6 +571,7 @@ class ReportsView:
 
         total = len(reservations)
 
+        # Display each status and its percentage.
         for status in statuses:
             count = self.get_status_count(
                 reservations,
@@ -622,9 +586,9 @@ class ReportsView:
                 self.get_status_color(status)
             )
 
-    # ==========================================
+    # ------------------------------------------
     # Top Equipment
-    # ==========================================
+    # ------------------------------------------
 
     def build_top_equipment_section(self):
         self.top_equipment_section = self.create_section(
@@ -632,7 +596,6 @@ class ReportsView:
             "Top Equipment",
             "Most reserved"
         )
-
         self.top_equipment_section.pack(
             side="left",
             fill="both",
@@ -644,7 +607,6 @@ class ReportsView:
             self.top_equipment_section,
             bg=CARD_BG
         )
-
         self.top_equipment_table_frame.pack(
             fill="both",
             expand=True,
@@ -659,22 +621,29 @@ class ReportsView:
             height=5
         )
 
-        self.top_equipment_table.heading("rank", text="Rank")
-        self.top_equipment_table.heading("name", text="Equipment Name")
-        self.top_equipment_table.heading("reservations", text="Reservations")
+        self.top_equipment_table.heading(
+            "rank",
+            text="Rank"
+        )
+        self.top_equipment_table.heading(
+            "name",
+            text="Equipment Name"
+        )
+        self.top_equipment_table.heading(
+            "reservations",
+            text="Reservations"
+        )
 
         self.top_equipment_table.column(
             "rank",
             width=65,
             anchor="center"
         )
-
         self.top_equipment_table.column(
             "name",
             width=230,
             anchor="w"
         )
-
         self.top_equipment_table.column(
             "reservations",
             width=100,
@@ -687,6 +656,7 @@ class ReportsView:
         )
 
     def update_top_equipment(self, equipment, reservations):
+        # Count reservations for each equipment item.
         equipment_counts = {}
 
         for item in equipment:
@@ -715,20 +685,19 @@ class ReportsView:
             if equipment_id in equipment_counts:
                 equipment_counts[equipment_id]["count"] += 1
 
+        # Sort equipment by reservation count.
         sorted_equipment = sorted(
             equipment_counts.values(),
             key=lambda item: item["count"],
             reverse=True
         )
 
+        # Display the top five equipment items.
         self.top_equipment_table.delete(
             *self.top_equipment_table.get_children()
         )
 
-        for index, item in enumerate(
-            sorted_equipment[:5],
-            start=1
-        ):
+        for index, item in enumerate(sorted_equipment[:5], start=1):
             self.top_equipment_table.insert(
                 "",
                 "end",
@@ -739,9 +708,9 @@ class ReportsView:
                 )
             )
 
-    # ==========================================
+    # ------------------------------------------
     # Equipment Utilization
-    # ==========================================
+    # ------------------------------------------
 
     def build_utilization_section(self):
         self.utilization_section = self.create_section(
@@ -749,7 +718,6 @@ class ReportsView:
             "Equipment Utilization",
             self.date_range
         )
-
         self.utilization_section.pack(
             side="left",
             fill="both",
@@ -761,7 +729,6 @@ class ReportsView:
             self.utilization_section,
             bg=CARD_BG
         )
-
         self.utilization_content.pack(
             fill="both",
             expand=True,
@@ -769,9 +736,11 @@ class ReportsView:
         )
 
     def calculate_utilization(self, equipment, reservations):
+        # Get the date range.
         period_start = self.get_period_start()
         period_end = datetime.now()
 
+        # For All Time, use the earliest reservation date.
         if period_start is None:
             reservation_dates = [
                 self.parse_datetime(
@@ -785,10 +754,10 @@ class ReportsView:
                 if date is not None
             ]
 
-            period_start = (
-                min(valid_dates)
-                if valid_dates else period_end
-            )
+            if valid_dates:
+                period_start = min(valid_dates)
+            else:
+                period_start = period_end
 
         total_period_hours = max(
             (period_end - period_start).total_seconds() / 3600,
@@ -811,6 +780,7 @@ class ReportsView:
 
             booked_hours = 0
 
+            # Calculate the booked hours for this equipment.
             for reservation in reservations:
                 if self.get_value(
                     reservation,
@@ -821,7 +791,6 @@ class ReportsView:
                 start = self.parse_datetime(
                     self.get_value(reservation, "start_time")
                 )
-
                 end = self.parse_datetime(
                     self.get_value(reservation, "end_time")
                 )
@@ -829,9 +798,11 @@ class ReportsView:
                 if start is None or end is None:
                     continue
 
+                # Ignore reservations outside the selected period.
                 if end <= period_start or start >= period_end:
                     continue
 
+                # Keep only the part inside the selected period.
                 actual_start = max(start, period_start)
                 actual_end = min(end, period_end)
 
@@ -850,6 +821,7 @@ class ReportsView:
                 "percentage": percentage
             })
 
+        # Sort by the highest utilization.
         utilization.sort(
             key=lambda item: item["percentage"],
             reverse=True
@@ -858,14 +830,17 @@ class ReportsView:
         return utilization
 
     def update_utilization_section(self, equipment, reservations):
+        # Remove the old utilization rows.
         for widget in self.utilization_content.winfo_children():
             widget.destroy()
 
+        # Calculate equipment utilization.
         self.utilization_data = self.calculate_utilization(
             equipment,
             reservations
         )
 
+        # Display the top five items.
         for item in self.utilization_data[:5]:
             percentage = item["percentage"]
 
@@ -879,7 +854,6 @@ class ReportsView:
                 self.utilization_content,
                 bg=CARD_BG
             )
-
             row.pack(
                 fill="x",
                 padx=16,
@@ -890,7 +864,6 @@ class ReportsView:
                 row,
                 bg=CARD_BG
             )
-
             header.pack(fill="x")
 
             tk.Label(
@@ -915,9 +888,9 @@ class ReportsView:
                 color
             )
 
-    # ==========================================
+    # ------------------------------------------
     # Maintenance Overview
-    # ==========================================
+    # ------------------------------------------
 
     def build_maintenance_section(self):
         self.maintenance_section = self.create_section(
@@ -925,7 +898,6 @@ class ReportsView:
             "Maintenance Overview",
             "Requests breakdown"
         )
-
         self.maintenance_section.pack(
             side="left",
             fill="both",
@@ -937,7 +909,6 @@ class ReportsView:
             self.maintenance_section,
             bg=CARD_BG
         )
-
         self.maintenance_content.pack(
             fill="both",
             expand=True,
@@ -946,20 +917,17 @@ class ReportsView:
         )
 
     def update_maintenance_section(self, maintenance):
+        # Clear the old maintenance information.
         for widget in self.maintenance_content.winfo_children():
             widget.destroy()
 
+        # Calculate maintenance counts.
         total = len(maintenance)
 
-        # حالات الصيانة المعتمدة في النظام: Open / In Progress / Completed
-        open_count = self.get_status_count(
-            maintenance,
-            "Open"
-        )
-
-        in_progress = self.get_status_count(
-            maintenance,
-            "In Progress"
+        in_progress = sum(
+            1 for item in maintenance
+            if str(self.get_value(item, "status", "")).lower()
+            in ("in progress", "open")
         )
 
         completed = self.get_status_count(
@@ -967,11 +935,16 @@ class ReportsView:
             "Completed"
         )
 
+        pending = self.get_status_count(
+            maintenance,
+            "Pending"
+        )
+
+        # Create the four maintenance summary boxes.
         summary_frame = tk.Frame(
             self.maintenance_content,
             bg=CARD_BG
         )
-
         summary_frame.pack(
             fill="x",
             pady=(5, 20)
@@ -979,9 +952,9 @@ class ReportsView:
 
         summary_items = [
             ("Total Requests", total, "#3b6cf6"),
-            ("Open", open_count, "#ef4444"),
             ("In Progress", in_progress, "#f59e0b"),
-            ("Completed", completed, "#10b981")
+            ("Completed", completed, "#10b981"),
+            ("Pending", pending, "#ef4444")
         ]
 
         for index, (title, value, color) in enumerate(summary_items):
@@ -994,7 +967,6 @@ class ReportsView:
                 summary_frame,
                 bg="#f8fafc"
             )
-
             box.grid(
                 row=0,
                 column=index,
@@ -1019,6 +991,7 @@ class ReportsView:
                 fg=TEXT_MUTED
             ).pack(pady=(0, 5))
 
+        # Create the status distribution title.
         tk.Label(
             self.maintenance_content,
             text="Status Distribution",
@@ -1027,47 +1000,59 @@ class ReportsView:
             fg=TEXT_MUTED
         ).pack(anchor="w", pady=(0, 8))
 
+        # Create a horizontal status distribution bar.
         bar = tk.Frame(
             self.maintenance_content,
             bg="#edf0f4",
             height=18
         )
-
         bar.pack(fill="x")
+
         bar.pack_propagate(False)
 
         if total > 0:
             segments = [
                 (completed, "#10b981"),
                 (in_progress, "#f59e0b"),
-                (open_count, "#ef4444")
+                (pending, "#ef4444")
             ]
 
-            current_x = 0
-
             for count, color in segments:
-                if count <= 0:
+                if count == 0:
                     continue
-
-                width = count / total
 
                 segment = tk.Frame(
                     bar,
-                    bg=color
+                    bg=color,
+                    height=18
                 )
-
                 segment.place(
-                    relx=current_x,
+                    relx=0,
                     rely=0,
-                    relwidth=width,
+                    relwidth=count / total,
                     relheight=1
                 )
 
-                current_x += width
+                # Move the next segment after the previous one.
+                current_x = getattr(
+                    self,
+                    "_maintenance_bar_position",
+                    0
+                )
 
-    # ==========================================
+                segment.place_configure(
+                    relx=current_x
+                )
+
+                self._maintenance_bar_position = (
+                    current_x + count / total
+                )
+
+            self._maintenance_bar_position = 0
+
+    # ------------------------------------------
     # Recent Activity
-    # ==========================================
+    # ------------------------------------------
 
     def build_activity_section(self):
         self.activity_table = ttk.Treeview(
@@ -1077,22 +1062,29 @@ class ReportsView:
             height=5
         )
 
-        self.activity_table.heading("type", text="Activity")
-        self.activity_table.heading("details", text="Details")
-        self.activity_table.heading("date", text="Date")
+        self.activity_table.heading(
+            "type",
+            text="Activity"
+        )
+        self.activity_table.heading(
+            "details",
+            text="Details"
+        )
+        self.activity_table.heading(
+            "date",
+            text="Date"
+        )
 
         self.activity_table.column(
             "type",
             width=180,
             anchor="w"
         )
-
         self.activity_table.column(
             "details",
             width=500,
             anchor="w"
         )
-
         self.activity_table.column(
             "date",
             width=180,
@@ -1107,16 +1099,21 @@ class ReportsView:
         )
 
     def update_activity_section(self, reservations, maintenance):
+        # Clear the previous activity.
         self.activity_table.delete(
             *self.activity_table.get_children()
         )
 
         activities = []
 
+        # Add reservation activities.
         for reservation in reservations:
-            date = self.parse_datetime(
-                self.get_value(reservation, "start_time")
+            date_value = self.get_value(
+                reservation,
+                "start_time"
             )
+
+            date = self.parse_datetime(date_value)
 
             if date is None:
                 continue
@@ -1151,10 +1148,14 @@ class ReportsView:
                 "details": f"{user_name} • {equipment_name}"
             })
 
+        # Add maintenance activities.
         for item in maintenance:
-            date = self.parse_datetime(
-                self.get_value(item, "reported_at")
+            date_value = self.get_value(
+                item,
+                "reported_at"
             )
+
+            date = self.parse_datetime(date_value)
 
             if date is None:
                 continue
@@ -1180,6 +1181,7 @@ class ReportsView:
                 "details": equipment_name
             })
 
+        # Show the newest activities first.
         activities.sort(
             key=lambda item: item["date"],
             reverse=True
@@ -1198,90 +1200,93 @@ class ReportsView:
                 )
             )
 
-    # ==========================================
+    # ------------------------------------------
     # Refresh Report
-    # ==========================================
+    # ------------------------------------------
 
     def refresh_report(self):
+        # Get all equipment.
         equipment = self.equipment_service.get_all_equipment()
 
+        # Get reservations within the selected period.
         all_reservations = (
             self.reservation_service.get_all_reservations()
         )
 
-        # الحجوزات بتبدأ في المستقبل (Pending / Approved) فمينفعش نحط حد أقصى
-        # للتاريخ، وإلا هتختفي من التقرير.
-        # والحجوزات Completed بتفضل ظاهرة حتى لو تاريخها أقدم من الفترة المختارة.
         reservations = [
-            item
-            for item in all_reservations
-            if (
-                str(
-                    self.get_value(item, "status", "")
-                ).strip().lower() == "completed"
-                or self.is_since_period_start(
-                    self.get_value(item, "start_time")
-                )
+            item for item in all_reservations
+            if self.is_in_period(
+                self.get_value(item, "start_time")
             )
         ]
 
+        # Get maintenance records within the selected period.
         all_maintenance = (
             self.maintenance_service.get_all_maintenance()
         )
 
-        # الصيانة تاريخ الإبلاغ بتاعها في الماضي دايمًا
         maintenance = [
-            item
-            for item in all_maintenance
+            item for item in all_maintenance
             if self.is_in_period(
                 self.get_value(item, "reported_at")
             )
         ]
 
+        # Save data for CSV export.
         self.report_data = {
             "equipment": equipment,
             "reservations": reservations,
             "maintenance": maintenance
         }
 
+        # Update the summary cards.
         self.build_summary_cards(
             equipment,
             reservations,
             maintenance
         )
 
+        # Update reservations overview.
         self.update_reservations_section(
             reservations
         )
 
+        # Update top equipment.
         self.update_top_equipment(
             equipment,
             reservations
         )
 
+        # Update equipment utilization.
         self.update_utilization_section(
             equipment,
             reservations
         )
 
+        # Update maintenance overview.
         self.update_maintenance_section(
             maintenance
         )
 
+        # Update recent activity.
         self.update_activity_section(
             reservations,
             maintenance
         )
 
     def change_date_range(self, event=None):
+        # Save the selected date range.
         self.date_range = self.date_filter.get()
+
+        # Refresh the report.
         self.refresh_report()
 
-    # ==========================================
+    # ------------------------------------------
     # Export CSV
-    # ==========================================
+    # ------------------------------------------
 
     def export_csv(self):
+        # Ask the user where to save the CSV file.
         file_path = filedialog.asksaveasfilename(
             defaultextension=".csv",
             filetypes=[("CSV Files", "*.csv")],
@@ -1292,6 +1297,7 @@ class ReportsView:
             return
 
         try:
+            # Open the CSV file.
             with open(
                 file_path,
                 "w",
@@ -1301,22 +1307,21 @@ class ReportsView:
 
                 writer = csv.writer(file)
 
+                # Write report title.
                 writer.writerow(["LabShare Reports"])
                 writer.writerow(["Date Range", self.date_range])
                 writer.writerow([])
 
+                # Write summary.
                 writer.writerow(["Summary"])
-
                 writer.writerow([
                     "Total Equipment",
                     len(self.report_data["equipment"])
                 ])
-
                 writer.writerow([
                     "Total Reservations",
                     len(self.report_data["reservations"])
                 ])
-
                 writer.writerow([
                     "Completed Reservations",
                     self.get_status_count(
@@ -1324,16 +1329,14 @@ class ReportsView:
                         "Completed"
                     )
                 ])
-
                 writer.writerow([
                     "Total Maintenance",
                     len(self.report_data["maintenance"])
                 ])
-
                 writer.writerow([])
 
+                # Write reservation details.
                 writer.writerow(["Reservations"])
-
                 writer.writerow([
                     "Reservation ID",
                     "User ID",
@@ -1354,8 +1357,9 @@ class ReportsView:
                     ])
 
                 writer.writerow([])
-                writer.writerow(["Maintenance"])
 
+                # Write maintenance details.
+                writer.writerow(["Maintenance"])
                 writer.writerow([
                     "Maintenance ID",
                     "Equipment ID",
@@ -1374,8 +1378,9 @@ class ReportsView:
                     ])
 
                 writer.writerow([])
-                writer.writerow(["Equipment Utilization"])
 
+                # Write equipment utilization.
+                writer.writerow(["Equipment Utilization"])
                 writer.writerow([
                     "Equipment Name",
                     "Utilization Percentage"
@@ -1388,8 +1393,9 @@ class ReportsView:
                     ])
 
                 writer.writerow([])
-                writer.writerow(["Recent Activity"])
 
+                # Write recent activity.
+                writer.writerow(["Recent Activity"])
                 writer.writerow([
                     "Activity",
                     "Details",
