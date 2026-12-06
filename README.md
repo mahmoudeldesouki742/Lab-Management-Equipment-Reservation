@@ -1,21 +1,34 @@
-
 <div align="center">
 
-# 🧪 LabShare
+<img src="assets/banner.svg" alt="LabShare - Laboratory Equipment Management & Reservation System" width="100%" />
 
-### Laboratory Equipment Management & Reservation System
-
-A Python desktop application for managing laboratory equipment, reservations, and maintenance operations.
+<br />
 
 <p>
-  <img src="https://img.shields.io/badge/Python-3.10%2B-3776AB?logo=python&logoColor=white" alt="Python 3.10+" />
-  <img src="https://img.shields.io/badge/GUI-Tkinter%20%2F%20ttk-orange" alt="Tkinter / ttk" />
-  <img src="https://img.shields.io/badge/Database-SQLite-003B57?logo=sqlite&logoColor=white" alt="SQLite" />
-  <img src="https://img.shields.io/badge/Version%20Control-Git%20%26%20GitHub-181717?logo=github&logoColor=white" alt="Git and GitHub" />
-  <img src="https://img.shields.io/badge/Status-In%20Development-yellow" alt="In development" />
+  <img src="https://img.shields.io/badge/Python-3.10%2B-3776AB?style=for-the-badge&logo=python&logoColor=white" alt="Python 3.10+" />
+  <img src="https://img.shields.io/badge/GUI-Tkinter%20%2F%20ttk-FF8C00?style=for-the-badge" alt="Tkinter / ttk" />
+  <img src="https://img.shields.io/badge/Database-SQLite-003B57?style=for-the-badge&logo=sqlite&logoColor=white" alt="SQLite" />
+  <img src="https://img.shields.io/badge/Git-GitHub-181717?style=for-the-badge&logo=github&logoColor=white" alt="Git and GitHub" />
+  <img src="https://img.shields.io/badge/Status-Completed-success?style=for-the-badge" alt="Completed" />
 </p>
 
+<p><strong>A Python desktop application for managing laboratory equipment, reservations, and maintenance operations.</strong></p>
+
 </div>
+
+---
+
+## 👥 Contributors
+
+Developed by a team of five students at **Benha University**, Faculty of Computers and Artificial Intelligence.
+
+| Contributor | Responsibility |
+|---|---|
+| Mahmoud EL Desouki | Backend Development |
+| Marwan Messllam | Backend Development |
+| Marwan Alsadany | GUI Development |
+| Mahmoud Nader | GUI Development |
+| Mahmoud Sayed | GUI Development |
 
 ---
 
@@ -31,16 +44,11 @@ A Python desktop application for managing laboratory equipment, reservations, an
 - [Business Rules](#-business-rules)
 - [Object-Oriented Design](#-object-oriented-design)
 - [Project Structure](#-project-structure)
-- [Function Contracts](#-function-contracts)
 - [Team Collaboration](#-team-collaboration)
-- [Team Responsibilities](#-team-responsibilities)
 - [Getting Started](#-getting-started)
 - [Testing](#-testing)
-- [Development Timeline](#-development-timeline)
-- [Academic Evaluation Checklist](#-academic-evaluation-checklist)
 - [Project Outcomes](#-project-outcomes)
 - [Documentation](#-documentation)
-- [Contributors](#-contributors)
 - [License](#-license)
 
 ---
@@ -49,14 +57,16 @@ A Python desktop application for managing laboratory equipment, reservations, an
 
 **LabShare** is a Python-based desktop application designed to organize laboratory equipment, reservation requests, and maintenance operations in one centralized system.
 
-The application is intended to support two main types of users:
+The application supports two main types of users:
 
 - **Administrators**, who manage equipment, review reservation requests, oversee maintenance, and generate utilization reports.
 - **Researchers**, who browse equipment, submit reservation requests, and manage their own bookings.
 
-LabShare aims to replace fragmented or manual laboratory management processes with a structured workflow that helps reduce scheduling conflicts, improve equipment availability tracking, and maintain reliable operational records.
+LabShare provides a structured workflow for laboratory resource management, helping reduce scheduling conflicts, improve equipment availability tracking, and maintain reliable operational records.
 
-> **Project status:** LabShare is currently in development. The modules and workflows described in this README represent the project's planned design and requirements; individual features should be considered complete only when implemented and tested.
+> **Project status:** Completed. LabShare was developed as an academic software engineering project at Benha University.
+
+---
 
 ## 🎯 Project Objectives
 
@@ -68,6 +78,8 @@ LabShare aims to replace fragmented or manual laboratory management processes wi
 - Maintain reservation history and operational records.
 - Generate equipment utilization reports.
 - Apply software engineering principles through a modular architecture.
+
+---
 
 ## ✨ Features and Modules
 
@@ -125,7 +137,7 @@ LabShare aims to replace fragmented or manual laboratory management processes wi
 
 ### 5. 📊 Reports and Analytics
 
-The planned **Equipment Utilization Report** includes:
+The **Equipment Utilization Report** includes:
 
 - Equipment name.
 - Total number of reservations.
@@ -198,7 +210,7 @@ Researchers can browse equipment and manage their own reservation requests.
 
 ## 🏗️ System Architecture
 
-LabShare is designed around a **three-tier architecture**. Each layer has a distinct responsibility to keep the codebase modular, maintainable, and easier to test.
+LabShare follows a **three-tier architecture**. Each layer has a distinct responsibility to keep the codebase modular, maintainable, and easier to test.
 
 ### 1. 🖥️ Presentation Layer
 
@@ -206,12 +218,10 @@ Responsible for displaying information and receiving user input.
 
 **Main components**
 
-- `login_view.py`
-- `dashboard_view.py`
-- `equipment_view.py`
-- `reservation_view.py`
-- `maintenance_view.py`
-- `reports_view.py`
+- `app.py`
+- `theme.py`
+- `components/`
+- Login, dashboard, equipment, reservation, maintenance, and reports views.
 
 **Responsibilities**
 
@@ -219,6 +229,8 @@ Responsible for displaying information and receiving user input.
 - Receive and present user input.
 - Display success and error messages.
 - Call the appropriate business logic functions.
+- Maintain a consistent user interface theme.
+- Reuse shared UI components.
 - Keep SQL queries out of the user interface.
 
 ### 2. ⚙️ Business Logic Layer
@@ -281,6 +293,8 @@ Responsible for database connectivity and SQL operations.
 ┌─────────────────────────┐
 │    Presentation Layer   │
 │       (Tkinter UI)      │
+│  App / Theme /          │
+│  Reusable Components    │
 └────────────┬────────────┘
              │
              ▼
@@ -304,13 +318,13 @@ Responsible for database connectivity and SQL operations.
 
 Results and errors return through the same layers in the opposite direction.
 
-**Architecture rule:** The presentation layer must not contain SQL queries, and the data access layer must not contain GUI-related code.
+> **Architecture rule:** The presentation layer must not contain SQL queries, and the data access layer must not contain GUI-related code.
 
 ---
 
 ## 🗃️ Database Design
 
-LabShare uses a relational SQLite database planned around six interconnected tables.
+LabShare uses a relational SQLite database organized around six interconnected tables.
 
 | Table | Description |
 |---|---|
@@ -333,7 +347,7 @@ LabShare uses a relational SQLite database planned around six interconnected tab
 
 ### 🔒 Database Constraints
 
-The database design must include:
+The database design includes:
 
 - **Primary keys (`PK`)** for all tables.
 - **Foreign keys (`FK`)** to enforce relationships.
@@ -342,7 +356,7 @@ The database design must include:
 - **`CHECK` constraints** to validate values and statuses.
 - **Foreign key enforcement** on every SQLite database connection.
 
-Equipment with related records should not be permanently deleted. Instead, its status should be changed to `Retired`.
+Equipment with related records should not be permanently deleted. Instead, its status is changed to `Retired`.
 
 ### 📐 Entity Relationship Overview
 
@@ -350,20 +364,20 @@ Equipment with related records should not be permanently deleted. Instead, its s
 Users ─────────────< Reservations >──────────── Equipment
   │                       │                         │
   │                       ▼                         │
-  │              Reservation_History               │
+  │              Reservation_History                │
   │                                                 │
   └─────────────< Maintenance >─────────────────────┘
 
 Categories ─────────────< Equipment
 ```
 
-The detailed ERD and other project diagrams will be maintained in the `diagrams/` directory.
+The detailed ERD and other project diagrams are maintained in the `diagrams/` directory.
 
 ---
 
 ## 📏 Business Rules
 
-All business rules must be implemented in the **business logic layer**, rather than directly in the GUI.
+All business rules are implemented in the **business logic layer**, rather than directly in the GUI.
 
 ### 1. Reservation Conflict Prevention
 
@@ -406,7 +420,7 @@ Only the following status transitions are allowed:
 
 `Rejected`, `Cancelled`, and `Completed` are final reservation states.
 
-Every reservation status change must be recorded in the `Reservation_History` table.
+Every reservation status change is recorded in the `Reservation_History` table.
 
 ---
 
@@ -441,13 +455,13 @@ The project applies Object-Oriented Programming (OOP) to organize data and funct
 - `ConflictError`
 - `DataAccessError`
 
-At least three classes must be implemented with appropriate data validation and custom exception handling.
+Custom exceptions are used to provide structured error handling for validation, authentication, permission, and database operations.
 
 ---
 
 ## 📂 Project Structure
 
-The following is the planned project directory structure:
+The project is organized into separate modules for the user interface, business logic, and database operations.
 
 ```text
 LabShare/
@@ -457,8 +471,13 @@ LabShare/
 ├── requirements.txt
 ├── README.md
 │
+├── assets/
+│   └── banner.svg
+│
 ├── ui/
 │   ├── app.py
+│   ├── theme.py
+│   ├── components/
 │   ├── login_view.py
 │   ├── dashboard_view.py
 │   ├── equipment_view.py
@@ -510,82 +529,9 @@ LabShare/
 
 ---
 
-## 🔌 Function Contracts
-
-To reduce integration conflicts, all team members must follow the agreed function names, parameters, and return structures.
-
-### `EquipmentService`
-
-```python
-create_equipment(data)
-get_equipment(equipment_id)
-get_all_equipment()
-update_equipment(equipment_id, data)
-retire_equipment(equipment_id)
-search_equipment(keyword)
-```
-
-### `ReservationService`
-
-```python
-create_reservation(
-    user_id,
-    equipment_id,
-    start_time,
-    end_time,
-    purpose
-)
-
-approve_reservation(reservation_id, admin_id)
-
-reject_reservation(
-    reservation_id,
-    admin_id,
-    reason
-)
-
-cancel_reservation(reservation_id, user_id)
-
-complete_reservation(reservation_id, admin_id)
-
-get_user_reservations(user_id)
-get_all_reservations()
-```
-
-### `MaintenanceService`
-
-```python
-create_maintenance(data)
-complete_maintenance(maintenance_id)
-get_all_maintenance()
-```
-
-### `ReportService`
-
-```python
-generate_usage_report(
-    start_date,
-    end_date,
-    equipment_id=None
-)
-
-export_csv(report_data, file_path)
-```
-
-### `AuthService`
-
-```python
-login(username, password)
-register(user_data)
-```
-
-> **Separation of responsibilities:** Repositories return structured data and handle database operations. Services validate input, enforce business rules, coordinate operations, and raise appropriate exceptions.
-
----
-
 ## 🤝 Team Collaboration
 
-LabShare is developed collaboratively using Git and GitHub to organize contributions and reduce code conflicts.
+LabShare was developed collaboratively using Git and GitHub to organize contributions and reduce code conflicts.
 
 ### 🌿 Branching Strategy
 
@@ -605,132 +551,17 @@ LabShare is developed collaboratively using Git and GitHub to organize contribut
 6. Approved changes are merged into `develop`.
 7. The integrated system is tested before changes are merged into `main`.
 
-Database design and shared function contracts must not be changed without coordinating with the rest of the team.
+Database design and shared function contracts were coordinated across the team to maintain consistency between the application layers.
 
 ### 👨‍💻 Shared Team Expectations
 
-All team members are expected to:
+All team members contributed to the development and integration process.
 
-- Understand the overall project architecture.
-- Participate in integrating different components.
-- Review and test each other's code.
-- Follow the agreed file and function naming conventions.
-- Contribute to project documentation.
-- Participate in preparing the final presentation.
-
-Task division does not mean that members work independently without integration. Development and integration should happen continuously.
-
----
-
-## 👨‍👩‍👧‍👦 Team Responsibilities
-
-The project is divided into five main areas of responsibility.
-
-### Member 1 — Authentication and Dashboard
-
-**Responsibilities**
-
-- Design the login interface.
-- Implement authentication logic.
-- Create the `User` model.
-- Design the dashboard.
-- Implement role-based navigation.
-
-**Assigned files**
-
-```text
-ui/login_view.py
-ui/dashboard_view.py
-logic/models/user.py
-logic/services/auth_service.py
-```
-
-### Member 2 — Equipment Management
-
-**Responsibilities**
-
-- Design the equipment management interface.
-- Implement equipment CRUD operations.
-- Manage equipment categories.
-- Validate equipment data.
-- Implement equipment and category models and services.
-
-**Assigned files**
-
-```text
-ui/equipment_view.py
-logic/models/equipment.py
-logic/models/category.py
-logic/services/equipment_service.py
-```
-
-### Member 3 — Reservations, Maintenance, and Reports
-
-**Responsibilities**
-
-- Design reservation, maintenance, and reports interfaces.
-- Implement reservation and maintenance logic.
-- Implement CSV report export.
-
-**Assigned files**
-
-```text
-ui/reservation_view.py
-ui/maintenance_view.py
-ui/reports_view.py
-
-logic/models/reservation.py
-logic/models/maintenance.py
-
-logic/services/reservation_service.py
-logic/services/maintenance_service.py
-logic/services/report_service.py
-
-reports/csv_exporter.py
-```
-
-### Member 4 — Database Design
-
-**Responsibilities**
-
-- Design the database.
-- Create the ERD.
-- Configure database connectivity.
-- Write the SQL schema.
-- Implement table constraints and relationships.
-- Implement user, category, and equipment repositories.
-
-**Assigned files**
-
-```text
-data/database.py
-data/schema.sql
-
-data/repositories/user_repository.py
-data/repositories/category_repository.py
-data/repositories/equipment_repository.py
-```
-
-### Member 5 — Data Access and Integration
-
-**Responsibilities**
-
-- Implement reservation, maintenance, and history repositories.
-- Implement validators.
-- Implement custom exceptions.
-- Help integrate the different system layers.
-
-**Assigned files**
-
-```text
-data/repositories/reservation_repository.py
-data/repositories/maintenance_repository.py
-data/repositories/history_repository.py
-
-logic/validators.py
-logic/exceptions.py
-logic/models/history.py
-```
+- Follow the agreed architecture and naming conventions.
+- Coordinate changes to shared components.
+- Test functionality before integration.
+- Maintain consistency between the application layers.
+- Contribute to documentation and final delivery.
 
 ---
 
@@ -785,13 +616,15 @@ source .venv/bin/activate
 pip install -r requirements.txt
 ```
 
-### 6. Run the Application
+### 6. Initialize the Database
+
+Ensure the database is initialized according to the project's database setup before running the application.
+
+### 7. Run the Application
 
 ```bash
 python main.py
 ```
-
-> **Note:** Database initialization must be completed before running the application.
 
 ---
 
@@ -799,7 +632,7 @@ python main.py
 
 The project includes tests for essential application operations.
 
-Testing should cover:
+Testing covers:
 
 - Authentication and authorization.
 - Equipment management.
@@ -817,46 +650,9 @@ python -m unittest discover -s tests
 
 ---
 
-## 🗓️ Development Timeline
-
-The project is planned to be completed within **18 days**.
-
-| Phase | Timeline | Main Tasks |
-|---|---:|---|
-| Planning and Setup | Days 1–2 | Architecture, ERD, repository setup, and function contracts. |
-| Database and Core Components | Days 3–5 | SQLite schema, database connection, models, and repositories. |
-| Business Logic | Days 6–10 | Services, business rules, validators, exceptions, and backend tests. |
-| GUI Development | Days 6–12 | Login, dashboard, equipment, reservations, maintenance, and reports. |
-| Integration | Days 13–14 | Connect the GUI, services, and repositories. |
-| Testing | Days 15–16 | Validation, conflict detection, permissions, and CSV export. |
-| Final Delivery | Days 17–18 | README, diagrams, presentation, and final fixes. |
-
----
-
-## ✅ Academic Evaluation Checklist
-
-The project is expected to satisfy the following academic requirements:
-
-- [ ] Implement a three-tier architecture using separate files.
-- [ ] Create at least three related database tables with primary keys, foreign keys, and constraints.
-- [ ] Implement at least three classes.
-- [ ] Implement custom exceptions for input validation.
-- [ ] Implement CRUD operations or logical deletion.
-- [ ] Implement search functionality.
-- [ ] Implement at least two business rules in the business logic layer.
-- [ ] Use `try` / `except` for error handling.
-- [ ] Display success and error messages to the user.
-- [ ] Generate and export at least one report to CSV.
-- [ ] Implement at least three console-based tests, including invalid-input tests.
-- [ ] Prepare project documentation.
-- [ ] Create four project diagrams.
-- [ ] Prepare a two-minute demonstration.
-
----
-
 ## 🎓 Project Outcomes
 
-LabShare is intended to demonstrate the team's ability to:
+LabShare demonstrates the team's ability to:
 
 1. Design a structured software architecture.
 2. Build a relational database.
@@ -867,7 +663,7 @@ LabShare is intended to demonstrate the team's ability to:
 7. Test application workflows and handle errors.
 8. Collaborate effectively using Git and GitHub.
 
-The primary focus is to satisfy the academic requirements while maintaining organized code, reliable functionality, and smooth integration between team members.
+The project combines backend functionality, database design, and graphical interface development into a complete desktop application for laboratory resource management.
 
 ---
 
@@ -875,7 +671,7 @@ The primary focus is to satisfy the academic requirements while maintaining orga
 
 Additional project documentation and diagrams are maintained in the `diagrams/` directory.
 
-The documentation may include:
+The project documentation includes:
 
 - System Architecture Diagram.
 - Entity Relationship Diagram (ERD).
@@ -884,21 +680,11 @@ The documentation may include:
 
 ---
 
-## 👥 Contributors
-
-Developed by a team of **five students**.
-
-- **University:** Benha University
-- **Faculty:** Faculty of Computers and Artificial Intelligence
-- **Project Type:** Academic Software Engineering Project
-
----
-
 ## 📜 License
 
-This project is currently developed for academic purposes.
+This project was developed for academic purposes.
 
-No open-source license has been specified yet. If the project is later distributed or intended for reuse, an appropriate license should be added.
+No open-source license has been specified.
 
 ---
 
