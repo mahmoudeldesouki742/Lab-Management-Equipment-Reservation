@@ -230,21 +230,25 @@ class ReservationService:
 
         return equipment["name"]
 
+    
     def get_equipment_options(self):
-        """قائمة المعدات (id, name, status) لاستخدامها في الفلاتر وفورم الحجز."""
+        """Return equipment options for reservation forms."""
 
-        # عدّل اسم الدالة هنا لو الـ EquipmentRepository عندك اسمها مختلف
-        for method_name in ("get_all", "get_all_equipment", "list_equipment"):
-            method = getattr(self.equipment_repository, method_name, None)
+        equipment_list = self.equipment_repository.get_all_equipment()
 
-            if method:
-                return [
-                    {
-                        "id": item["id"],
-                        "name": item["name"],
-                        "status": item["status"],
-                    }
-                    for item in method()
-                ]
+        options = []
 
-        return []
+        for item in equipment_list:
+            equipment_id = item["equipment_id"]
+            name = item["name"]
+            status = item["status"]
+
+        # Only available equipment can be reserved.
+            if str(status).strip().lower() == "available":
+                options.append({
+                    "id": equipment_id,
+                    "name": name,
+                    "status": status
+                })
+
+        return options

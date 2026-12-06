@@ -19,6 +19,7 @@ from UI.dashboard_view import DashboardView
 from UI.equipment_view import EquipmentView
 from UI.reservation_view import ReservationsView
 from UI.maintenance_view import MaintenanceView
+from UI.reports_view import ReportsView
 
 
 class App:
@@ -520,33 +521,19 @@ class App:
             return
 
         # ---------------------------------------------
-        # Reports Page (Temporary Placeholder)
+        # Reports Page
         # ---------------------------------------------
 
         if page_name == "reports":
 
-            tk.Label(
-                self.page_container,
-                text="Reports",
-                bg=MAIN_BG,
-                fg="#111c2e",
-                font=FONT_SUBTITLE
-            ).pack(
-                anchor="w",
-                padx=25,
-                pady=25
+            ReportsView(
+                parent=self.page_container,
+                equipment_service=self.equipment_service,
+                reservation_service=self.reservation_service,
+                maintenance_service=self.maintenance_service
             )
 
-            tk.Label(
-                self.page_container,
-                text="This page is not connected yet.",
-                bg=MAIN_BG,
-                fg=TEXT_MUTED,
-                font=FONT_NORMAL
-            ).pack(
-                anchor="w",
-                padx=25
-            )
+            return
 
     # =================================================
     # Application Control
