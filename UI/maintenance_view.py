@@ -1552,3 +1552,5 @@ class MaintenanceView:
                 str(error),
                 parent=self.main_frame
             )
+
+            
