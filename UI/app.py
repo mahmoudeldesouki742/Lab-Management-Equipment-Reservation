@@ -48,7 +48,7 @@ class App:
 
         self.root = tk.Tk()
 
-        self.root.title("LabShare - Equipment Management System")
+        self.root.title("Lab Mangement - Equipment Management System")
         self.root.geometry("1400x850")
         self.root.minsize(1100, 700)
         self.root.configure(bg=MAIN_BG)
@@ -161,10 +161,10 @@ class App:
 
         tk.Label(
             logo_frame,
-            text="LabShare",
+            text="Lab Mangement",
             bg=SIDEBAR_BG,
             fg=TEXT_LIGHT,
-            font=("Arial", 21, "bold")
+            font=("Arial", 18, "bold")
         ).pack(anchor="w")
 
         tk.Label(

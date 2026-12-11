@@ -308,13 +308,13 @@ class MaintenanceView:
             expand=True
         )
 
-        self.maintenance_table.column("maintenance_id", width=45)
-        self.maintenance_table.column("equipment", width=130)
-        self.maintenance_table.column("description", width=190)
-        self.maintenance_table.column("reported_by", width=120)
-        self.maintenance_table.column("reported_at", width=150)
-        self.maintenance_table.column("status", width=120)
-        self.maintenance_table.column("actions", width=75)
+        self.maintenance_table.column("maintenance_id", width=45, anchor="center")
+        self.maintenance_table.column("equipment", width=130, anchor="center")
+        self.maintenance_table.column("description", width=190, anchor="center")
+        self.maintenance_table.column("reported_by", width=120, anchor="center")
+        self.maintenance_table.column("reported_at", width=150, anchor="center")
+        self.maintenance_table.column("status", width=120, anchor="center")
+        self.maintenance_table.column("actions", width=75, anchor="center")
 
         apply_status_badges(
             self.maintenance_table,
@@ -1552,5 +1552,3 @@ class MaintenanceView:
                 str(error),
                 parent=self.main_frame
             )
-
-            

@@ -79,7 +79,7 @@ class LoginView:
 
         # إنشاء النافذة نفسها
         self.root = tk.Tk()
-        self.root.title("LabShare - Login")
+        self.root.title("Lab Mangement - Login")
         self.root.configure(bg=MAIN_BG)
         self.root.resizable(False, False)      # منع تغيير الحجم
         _center(self.root, 420, 560)
@@ -128,7 +128,7 @@ class LoginView:
         titles.pack(side="left")
 
         tk.Label(
-            titles, text="LabShare", bg=CARD_BG,
+            titles, text="Lab Mangement", bg=CARD_BG,
             fg=SIDEBAR_BG, font=FONT_SUBTITLE
         ).pack(anchor="w")
 

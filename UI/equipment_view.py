@@ -719,6 +719,191 @@ class EquipmentView:
             self.retire_button.configure(
                 state=button_state
             )
+            
+    def on_view_click(self, event):
+
+        # Identify clicked row and column
+        row_id = self.equipment_table.identify_row(event.y)
+        column = self.equipment_table.identify_column(event.x)
+
+        if not row_id:
+            return
+
+        # Check whether the Actions column was clicked
+        columns = self.equipment_table["columns"]
+
+        try:
+            column_index = int(column.replace("#", "")) - 1
+        except (ValueError, TypeError):
+            return
+
+        if column_index < 0 or column_index >= len(columns):
+            return
+
+        if columns[column_index] != "actions":
+            return
+
+        # Get selected row values
+        values = self.equipment_table.item(
+            row_id,
+            "values"
+        )
+
+        if not values:
+            return
+
+        try:
+            equipment_id = int(values[0])
+        except (ValueError, TypeError):
+            return
+
+        # Find equipment
+        equipment = next(
+            (
+                item for item in self.filtered_equipment
+                if item.equipment_id == equipment_id
+            ),
+            None
+        )
+
+        # Open equipment details
+        if equipment:
+            self.open_equipment_details(equipment)
+              
+    
+    def open_equipment_details(self, equipment):
+
+        # Create equipment details window
+        window = tk.Toplevel(self.main_frame)
+
+        window.title(f"Equipment #{equipment.equipment_id}")
+        window.geometry("500x460")
+        window.configure(bg=MAIN_BG)
+        window.resizable(False, False)
+
+        window.transient(self.main_frame.winfo_toplevel())
+        window.grab_set()
+
+        # Create details card
+        card = create_card(
+            window,
+            padding=20
+        )
+
+        card.pack(
+            fill="both",
+            expand=True,
+            padx=20,
+            pady=20
+        )
+
+        # Create window title
+        tk.Label(
+            card,
+            text="Equipment Details",
+            bg=CARD_BG,
+            fg=SIDEBAR_BG,
+            font=("Arial", 17, "bold")
+        ).pack(
+            anchor="w",
+            pady=(0, 15)
+        )
+
+        # Define equipment details
+        details = [
+            ("Equipment ID", f"#{equipment.equipment_id}"),
+            ("Equipment Name", equipment.name),
+            ("Category", equipment.category_name or "Not specified"),
+            ("Serial Number", equipment.serial_number or "Not specified"),
+            ("Location", equipment.location or "Not specified"),
+            (
+                "Description",
+                equipment.description or "No description available"
+            )
+        ]
+
+        # Display equipment information
+        for label_text, value in details:
+
+            field = tk.Frame(
+                card,
+                bg=CARD_BG
+            )
+
+            field.pack(
+                fill="x",
+                pady=5
+            )
+
+            tk.Label(
+                field,
+                text=label_text,
+                bg=CARD_BG,
+                fg=TEXT_MUTED,
+                font=("Arial", 9)
+            ).pack(anchor="w")
+
+            tk.Label(
+                field,
+                text=str(value),
+                bg=CARD_BG,
+                fg=SIDEBAR_BG,
+                font=("Arial", 10, "bold"),
+                wraplength=420,
+                justify="left"
+            ).pack(
+                anchor="w",
+                pady=(3, 0)
+            )
+
+        # Display equipment status
+        status_frame = tk.Frame(
+            card,
+            bg=CARD_BG
+        )
+
+        status_frame.pack(
+            fill="x",
+            pady=(12, 5)
+        )
+
+        tk.Label(
+            status_frame,
+            text="Current Status",
+            bg=CARD_BG,
+            fg=TEXT_MUTED,
+            font=("Arial", 9)
+        ).pack(anchor="w")
+
+        create_status_badge(
+            status_frame,
+            equipment.status
+        ).pack(
+            anchor="w",
+            pady=5
+        )
+
+        # Create close button
+        create_secondary_button(
+            card,
+            "Close",
+            window.destroy
+        ).pack(
+            anchor="e",
+            pady=(10, 0)
+        )
+
+    def on_view_motion(self, event):
+
+        # Check whether the mouse is over the Actions column
+        over_actions = (
+            self.equipment_table.identify_region(event.x, event.y) == "cell"
+            and self.equipment_table.identify_column(event.x) == "#6"
+        )
+
+        self.equipment_table.configure(
+            cursor="hand2" if over_actions else ""
+        )
 
         
     def build_details_section(self):
@@ -1211,11 +1396,12 @@ class EquipmentView:
         )
 
         # Configure column widths
-        self.equipment_table.column("name", width=180)
-        self.equipment_table.column("category_name", width=150)
-        self.equipment_table.column("location", width=100)
-        self.equipment_table.column("status", width=150)
-        self.equipment_table.column("actions", width=80)
+        self.equipment_table.column("name", width=180, anchor="center")
+        self.equipment_table.column("category_name", width=150, anchor="center")
+        self.equipment_table.column("location", width=100, anchor="center")
+        self.equipment_table.column("status", width=150, anchor="center")
+        self.equipment_table.column("actions", width=80, anchor="center")
+        self.equipment_table.heading("actions", anchor="center")
 
         # Apply status badges
         apply_status_badges(
@@ -1227,6 +1413,18 @@ class EquipmentView:
         self.equipment_table.bind(
             "<<TreeviewSelect>>",
             self.on_equipment_select
+        )
+        
+        # Handle View action click
+        self.equipment_table.bind(
+            "<ButtonRelease-1>",
+            self.on_view_click
+        )
+
+        # Change cursor when hovering over View
+        self.equipment_table.bind(
+            "<Motion>",
+            self.on_view_motion
         )
 
         # Create equipment details section
