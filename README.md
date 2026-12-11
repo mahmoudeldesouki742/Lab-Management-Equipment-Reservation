@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="assets/banner.svg" alt="LabShare - Laboratory Equipment Management & Reservation System" width="100%" />
+<img src="assets/banner.svg" alt="Lab Management - Laboratory Equipment Management & Reservation System" width="100%" />
 
 <br />
 
@@ -55,16 +55,16 @@ Developed by a team of five students at **Benha University**, Faculty of Compute
 
 ## 📖 Overview
 
-**LabShare** is a Python-based desktop application designed to organize laboratory equipment, reservation requests, and maintenance operations in one centralized system.
+**Lab Management** is a Python-based desktop application designed to organize laboratory equipment, reservation requests, and maintenance operations in one centralized system.
 
 The application supports two main types of users:
 
 - **Administrators**, who manage equipment, review reservation requests, oversee maintenance, and generate utilization reports.
 - **Researchers**, who browse equipment, submit reservation requests, and manage their own bookings.
 
-LabShare provides a structured workflow for laboratory resource management, helping reduce scheduling conflicts, improve equipment availability tracking, and maintain reliable operational records.
+Lab Management provides a structured workflow for laboratory resource management, helping reduce scheduling conflicts, improve equipment availability tracking, and maintain reliable operational records.
 
-> **Project status:** Completed. LabShare was developed as an academic software engineering project at Benha University.
+> **Project status:** Completed. Lab Management was developed as an academic software engineering project at Benha University.
 
 ---
 
@@ -160,7 +160,7 @@ The system maintains a record of reservation status changes, including:
 
 ## 👥 User Roles and Permissions
 
-LabShare defines two primary user roles.
+Lab Management defines two primary user roles.
 
 ### 🛡️ Administrator
 
@@ -210,7 +210,7 @@ Researchers can browse equipment and manage their own reservation requests.
 
 ## 🏗️ System Architecture
 
-LabShare follows a **three-tier architecture**. Each layer has a distinct responsibility to keep the codebase modular, maintainable, and easier to test.
+Lab Management follows a **three-tier architecture**. Each layer has a distinct responsibility to keep the codebase modular, maintainable, and easier to test.
 
 ### 1. 🖥️ Presentation Layer
 
@@ -324,7 +324,7 @@ Results and errors return through the same layers in the opposite direction.
 
 ## 🗃️ Database Design
 
-LabShare uses a relational SQLite database organized around six interconnected tables.
+Lab Management uses a relational SQLite database organized around six interconnected tables.
 
 | Table | Description |
 |---|---|
@@ -464,7 +464,7 @@ Custom exceptions are used to provide structured error handling for validation, 
 The project is organized into separate modules for the user interface, business logic, and database operations.
 
 ```text
-LabShare/
+Lab-Management/
 │
 ├── main.py
 ├── config.py
@@ -531,7 +531,7 @@ LabShare/
 
 ## 🤝 Team Collaboration
 
-LabShare was developed collaboratively using Git and GitHub to organize contributions and reduce code conflicts.
+Lab Management was developed collaboratively using Git and GitHub to organize contributions and reduce code conflicts.
 
 ### 🌿 Branching Strategy
 
@@ -581,13 +581,13 @@ Make sure the following tools are installed:
 Replace `YOUR-USERNAME` with the repository owner's GitHub username.
 
 ```bash
-git clone https://github.com/YOUR-USERNAME/LabShare.git
+git clone https://github.com/YOUR-USERNAME/Lab-Management.git
 ```
 
 ### 2. Navigate to the Project Directory
 
 ```bash
-cd LabShare
+cd Lab-Management
 ```
 
 ### 3. Create a Virtual Environment
@@ -652,7 +652,7 @@ python -m unittest discover -s tests
 
 ## 🎓 Project Outcomes
 
-LabShare demonstrates the team's ability to:
+Lab Management demonstrates the team's ability to:
 
 1. Design a structured software architecture.
 2. Build a relational database.
@@ -690,7 +690,7 @@ No open-source license has been specified.
 
 <div align="center">
 
-**LabShare**
+**Lab Management**
 
 *Organizing laboratory resources through structured management.*
 
